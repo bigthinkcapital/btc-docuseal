@@ -17,6 +17,13 @@ env:
   ECS_CLUSTER: ${{ secrets.ECS_CLUSTER_DEV }}
   ECS_TASK_DEFINITION: ${{ secrets.ECS_TASK_DEFINITION_DEV }}
   CONTAINER_NAME: ${{ secrets.CONTAINER_NAME }}
+
+# id-token: write lets the job request a GitHub OIDC token, which AWS exchanges
+# for short-lived credentials for the deploy role. No static AWS keys are stored.
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
   build-and-deploy-docuseal:
     runs-on: ubuntu-latest
@@ -24,10 +31,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v1
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR
